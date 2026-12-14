@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型 Demo｜OPENPOINT 今晚吃什麼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+body{margin:0;background:#0A1630}
+a{color:#FF9A3C}a:hover{color:#FFD0A0}
+@keyframes glow{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.12);opacity:.85}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.glow{animation:glow 5s ease-in-out infinite}
+.marq{animation:slide 28s linear infinite}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.grid-bg{background-image:linear-gradient(rgba(120,160,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,255,.08) 1px,transparent 1px);background-size:48px 48px}
+.card{transition:transform .25s,border-color .25s}.card:hover{transform:translateY(-6px);border-color:#FF9A3C}
+
+
+a{color:#1D5BBF}a:hover{color:#145233}
+button{font-family:inherit}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,110,30,.6)}100%{box-shadow:0 0 0 18px rgba(232,110,30,0)}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.pulse{animation:pulse 1.2s ease-out infinite}
+.sheet{animation:up .25s ease-out}
+.scroll::-webkit-scrollbar{display:none}
+.barcode{background:repeating-linear-gradient(90deg,#16201B 0 2px,#fff 2px 4px,#16201B 4px 7px,#fff 7px 9px,#16201B 9px 10px,#fff 10px 13px)}
+
+#phone button{font-family:inherit}
+
+@media (max-width:480px){#phonewrap{transform:scale(.85);transform-origin:top center}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(242,122,18,.55)}100%{box-shadow:0 0 0 14px rgba(242,122,18,0)}}
+@keyframes bnr{0%,42%{transform:translateX(0)}50%,92%{transform:translateX(-358px)}100%{transform:translateX(0)}}
+@keyframes bd1{0%,42%{width:14px;opacity:1}50%,92%{width:5px;opacity:.55}100%{width:14px;opacity:1}}
+@keyframes bd2{0%,42%{width:5px;opacity:.55}50%,92%{width:14px;opacity:1}100%{width:5px;opacity:.55}}
+.bnr{animation:bnr 8s ease-in-out infinite}.bd1{animation:bd1 8s ease-in-out infinite}.bd2{animation:bd2 8s ease-in-out infinite}.bd2,.bd1{background:#fff!important}
+.ring{animation:ring 1.6s ease-out infinite}
+
+body{margin:0;height:100vh;background:#DCE4F2;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans TC',system-ui,sans-serif;overflow:hidden}
+#stage{width:414px;height:868px;transform-origin:center center}
+#frame{width:390px;height:844px;padding:12px;background:#0B1324;border-radius:56px;box-shadow:0 30px 80px rgba(10,22,48,.35)}
+#clip{width:390px;height:844px;border-radius:44px;overflow:hidden}
+#note{position:fixed;bottom:12px;right:16px;font-size:12px;color:#5A6478}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame"><div id="clip"><div id="phone" style="width:390px;height:844px;position:relative;overflow:hidden;background:#EEF3FB;color:#172033;font-family:'Noto Sans TC',system-ui,sans-serif"></div></div></div></div>
+<div id="note">課堂改版概念 Demo，非官方 App</div>
+<script>
+
+(function(){
+const ZONES=[{id:'A',label:'A 蔬果區',x:0,y:0,w:150,h:96},{id:'B',label:'B 生鮮肉品',x:160,y:0,w:166,h:96},{id:'D',label:'D 調味・乾貨',x:0,y:106,w:150,h:120},{id:'C',label:'C 乳品・蛋',x:160,y:106,w:166,h:56},{id:'E',label:'E 熟食・料理包',x:160,y:172,w:166,h:54},{id:'K',label:'收銀區',x:0,y:236,w:200,h:56},{id:'S',label:'S1 自助結帳',x:210,y:236,w:116,h:56},{id:'G',label:'入口',x:0,y:302,w:326,h:38}];
+const TINT={A:'#D7EFC9',B:'#FAD9CF',C:'#DCE8F7',D:'#F5E6B8',E:'#E8DDF3'};
+const LOC={A:'蔬果區',B:'生鮮區',C:'乳品區',D:'調味區',E:'熟食區'};
+const DISHES=[
+{name:'三杯雞',mins:25,tint:'#FBE3C8',steps:'1. 麻油爆香薑片至捲曲\n2. 下雞腿肉煎到表面金黃\n3. 加醬油膏、米酒，中火收汁 10 分鐘\n4. 起鍋前放九層塔拌勻',items:[
+{id:'a',name:'九層塔（洗好即用）',qty:'1 把',price:25,zone:'A',row:'A1',dx:40,dy:50},{id:'b',name:'老薑',qty:'1 小塊',price:20,zone:'A',row:'A2',dx:110,dy:62},{id:'c',name:'去骨雞腿肉',qty:'2 片',price:189,zone:'B',row:'B3',dx:260,dy:58},{id:'d',name:'黑麻油',qty:'1 瓶',price:159,zone:'D',row:'D2',dx:50,dy:150},{id:'e',name:'醬油膏',qty:'1 瓶',price:55,zone:'D',row:'D3',dx:85,dy:180},{id:'f',name:'米酒',qty:'1 瓶',price:45,zone:'D',row:'D4',dx:120,dy:208}]},
+{name:'番茄炒蛋＋燙青菜',mins:15,tint:'#F9D3CC',steps:'1. 番茄切塊、蛋打散\n2. 炒蛋至半熟先盛起\n3. 番茄炒軟後回鍋拌蛋\n4. 洗好的小白菜燙 1 分鐘',items:[
+{id:'a',name:'牛番茄',qty:'3 顆',price:59,zone:'A',row:'A1',dx:40,dy:50},{id:'b',name:'蔥',qty:'1 把',price:25,zone:'A',row:'A2',dx:110,dy:62},{id:'c',name:'洗好的小白菜',qty:'1 包',price:35,zone:'A',row:'A3',dx:75,dy:82},{id:'d',name:'雞蛋 10 入',qty:'1 盒',price:72,zone:'C',row:'C1',dx:250,dy:140}]},
+{name:'蒜香豬肉炒高麗菜',mins:20,tint:'#D7EFC9',steps:'1. 蒜頭切片爆香\n2. 豬肉片炒至變色\n3. 下切好的高麗菜大火快炒\n4. 加鹽調味即可',items:[
+{id:'a',name:'蒜頭',qty:'1 包',price:30,zone:'A',row:'A2',dx:110,dy:62},{id:'b',name:'切好的高麗菜',qty:'1 包',price:49,zone:'A',row:'A3',dx:75,dy:82},{id:'c',name:'梅花豬肉片',qty:'1 盒',price:139,zone:'B',row:'B2',dx:220,dy:50}]}];
+let S={screen:'op',dish:0,arrived:false,popup:false,checked:{},mapId:null,toast:''};
+const root=document.getElementById('phone');
+const sum=d=>d.items.reduce((t,i)=>t+i.price,0);
+const back=(act,label,bg)=>`<button data-act="${act}" aria-label="${label}" style="width:44px;height:44px;border:0;background:${bg};border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#172033" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg></button>`;
+const big=(act,txt)=>`<button data-act="${act}" style="width:100%;height:58px;border:0;border-radius:16px;background:#1D5BBF;color:#fff;font-size:18px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">${txt}</button>`;
+const CHK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+function set(p){Object.assign(S,p);render();}
+function home(){
+ const cards=DISHES.map((d,i)=>`<button data-act="dish" data-i="${i}" style="display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:1px solid #DDE4F0;border-radius:18px;padding:12px;cursor:pointer;color:#172033"><span style="width:76px;height:76px;border-radius:14px;background:${d.tint};display:flex;align-items:center;justify-content:center;flex:none"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#172033" stroke-width="2.4"><path d="M6 26h36a18 14 0 01-36 0z"/><path d="M18 18c0-4 4-4 4-8M26 18c0-4 4-4 4-8"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:18px;font-weight:700">${d.name}</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#E6EEFB;color:#1D5BBF;font-size:13px;font-weight:700;padding:3px 8px;border-radius:999px">${d.mins} 分鐘</span><span style="background:#EEF1F6;color:#4F5B6E;font-size:13px;padding:3px 8px;border-radius:999px">${d.items.length} 樣食材 · 約 $${sum(d)}</span></span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4F5B6E" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+ const _unused=(act,on,icon,t)=>`<button ${act?`data-act="${act}"`:''} style="background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:${on?'#1D5BBF':'#4F5B6E'};font-size:12px;font-weight:${on?700:400};min-width:72px;min-height:48px;cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon}</svg>${t}</button>`;
+ return `<div style="display:flex;flex-direction:column;height:844px"><div style="display:flex;align-items:center;gap:8px;padding:20px 12px 4px">${back('op','回 OPENPOINT 首頁','#fff')}<span style="font-size:15px;color:#4F5B6E">OPENPOINT 首頁</span></div><div class="scroll" style="flex:1;overflow:auto;padding:8px 20px 24px;display:flex;flex-direction:column;gap:20px">
+ <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;color:#4F5B6E">萬家福 斗六店</span><span style="font-size:24px;font-weight:900">晚安，雅婷</span></div><div style="display:flex;align-items:center;gap:6px;background:#FFE6CF;color:#7A3B06;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:700">點數 1,280</div></div>
+ <div style="background:#1D5BBF;color:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;opacity:.85">今晚吃什麼？</span><span style="font-size:22px;font-weight:900">3 道 30 分鐘內上桌</span><span style="font-size:14px;opacity:.85">選一道，要買的東西自動整理好</span></div>
+ <div style="display:flex;flex-direction:column;gap:12px">${cards}</div>
+ <div style="background:#fff;border:1px dashed #E8833A;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700">本週可用優惠券 2 張</span><span style="font-size:13px;color:#4F5B6E">雞腿肉會員價、料理包買二送一</span></span><span style="color:#A84B0C;font-weight:700;font-size:14px">查看</span></div></div>
+ </div></div>`;
+}
+
+function opHome(){
+ const ic=(p)=>`<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1D5BBF" stroke-width="1.8">${p}</svg>`;
+ const tiles=[['APP錢包','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'],['咖啡寄杯','<path d="M6 8h12l-1.5 12h-9z"/><path d="M5 5h14v3H5z"/>'],['集章換購','<circle cx="12" cy="12" r="8"/><path d="M12 8l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8-2.1-1.9 2.8-.3z"/>'],['獎勵任務','<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M12 13v4M8 20h8"/>'],['今晚吃什麼','*'],['買一送一','<path d="M5 12h4M7 10v4M15 12h4M17 10v4"/>'],['促銷目錄','<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>'],['聯名卡專區','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>']];
+ const grid=tiles.map(([t,p])=>p==='*'?`<button data-act="dinner" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;padding:0;position:relative"><span class="ring" style="width:58px;height:58px;border-radius:50%;background:#F27A12;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3"><path d="M6 26h36a18 14 0 01-36 0z"/><path d="M18 18c0-4 4-4 4-8M26 18c0-4 4-4 4-8"/></svg></span><span style="position:absolute;top:-4px;right:2px;background:#D93025;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px">NEW</span><span style="font-size:13px;font-weight:900;color:#A84B0C">${t}</span></button>`:`<span style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(23,32,51,.1);display:flex;align-items:center;justify-content:center">${ic(p)}</span><span style="font-size:13px;color:#172033">${t}</span></span>`).join('');
+ const nav=(t,p,on)=>`<span style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:${on?'#1D5BBF':'#6B7487'};font-weight:${on?700:400};min-width:56px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg>${t}</span>`;
+ return `<div style="display:flex;flex-direction:column;height:844px;background:#EEF3FB"><div class="scroll" style="flex:1;overflow:auto;padding:22px 16px 16px;display:flex;flex-direction:column;gap:14px">
+ <div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:12px;background:#1D5BBF;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span style="flex:1;height:44px;border:2px solid #1D5BBF;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#6B7487;font-size:15px;background:#fff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D5BBF" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>搜尋商品</span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D5BBF" stroke-width="2"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></svg></div>
+ <div style="height:150px;border-radius:18px;overflow:hidden;position:relative;flex:none;box-shadow:0 4px 12px rgba(179,0,27,.25)"><div class="bnr" style="display:flex;width:716px"><div style="width:358px;height:150px;flex:none;position:relative;background:linear-gradient(135deg,#B3001B,#E0262F 55%,#F04A2C);padding:12px 12px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;overflow:hidden">
+<span style="position:absolute;right:-20px;top:-30px;width:130px;height:130px;border-radius:50%;border:16px solid rgba(255,215,120,.25)"></span>
+<span style="position:absolute;left:150px;top:8px;width:6px;height:6px;background:#FFD66B;transform:rotate(30deg)"></span><span style="position:absolute;left:230px;top:22px;width:8px;height:4px;background:#FFE9A8;transform:rotate(-20deg)"></span><span style="position:absolute;left:300px;top:70px;width:5px;height:9px;background:#FFD66B;transform:rotate(15deg)"></span>
+<span style="display:flex;align-items:baseline;gap:8px;position:relative"><span style="background:#FFD66B;color:#8A0013;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px">12/1–12/31</span><span style="font-size:11px;color:#FFE9C2;font-weight:700">線上購物</span></span>
+<span style="font-size:30px;font-weight:900;color:#FFF3D6;letter-spacing:1px;line-height:1;position:relative;text-shadow:0 2px 0 #7A0010">年終好禮祭</span>
+<span style="display:flex;gap:6px;position:relative"><span style="flex:1;background:#FFF8E7;border:2px solid #E9B949;border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.15"><span style="font-size:9px;color:#5A3A0A;font-weight:700">每日簽到</span><span style="font-size:13px;color:#C8102E;font-weight:900">領購物金</span></span><span style="flex:1;background:#FFF8E7;border:2px solid #E9B949;border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.15"><span style="font-size:9px;color:#5A3A0A;font-weight:700">指定商品</span><span style="font-size:13px;color:#C8102E;font-weight:900">點數 2 倍</span></span><span style="flex:1;background:#FFF8E7;border:2px solid #E9B949;border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.15"><span style="font-size:9px;color:#5A3A0A;font-weight:700">滿 $300</span><span style="font-size:13px;color:#C8102E;font-weight:900">折 $30</span></span></span>
+</div><div style="width:358px;height:150px;flex:none;position:relative;background:linear-gradient(135deg,#0E3A8C,#1D5BBF);padding:14px 16px 18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:6px;overflow:hidden">
+<span style="position:absolute;right:16px;top:22px;width:86px;height:86px;border-radius:50%;background:#F27A12;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:26px;line-height:1;flex-direction:column">1+1<span style="font-size:11px;margin-top:4px">指定飲品</span></span>
+<span style="font-size:12px;color:#BFD4FF;font-weight:700">咖啡寄杯 × 買一送一</span>
+<span style="font-size:24px;font-weight:900;color:#fff;line-height:1.2">下班來一杯<br>第二杯免費</span>
+<span style="font-size:11px;color:#BFD4FF">活動詳情以 App 公告為準</span>
+</div></div><span style="position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:4px"><span class="bd1" style="width:14px;height:5px;border-radius:9px;background:#fff"></span><span class="bd2" style="width:5px;height:5px;border-radius:9px;background:rgba(255,255,255,.55)"></span></span></div>
+ <div style="background:#fff;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(23,32,51,.06)"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#4F5B6E">點數可折抵總金額</span><span style="font-size:26px;font-weight:900;color:#1D5BBF">6 元</span></span><span style="border:2px solid #1D5BBF;color:#1D5BBF;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700">會員卡</span></div>
+ <button data-act="dinner" class="ring" style="text-align:left;border:0;cursor:pointer;border-radius:20px;padding:16px;background:#F27A12;color:#fff;display:flex;align-items:center;gap:14px"><span style="width:56px;height:56px;flex:none;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#C25700" stroke-width="3"><path d="M6 26h36a18 14 0 01-36 0z"/><path d="M18 18c0-4 4-4 4-8M26 18c0-4 4-4 4-8"/></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:12px;font-weight:900;background:#fff;color:#C25700;align-self:flex-start;padding:1px 8px;border-radius:99px">NEW 新功能</span><span style="font-size:20px;font-weight:900;color:#1A1205">今晚吃什麼？</span><span style="font-size:13px;color:#2A1A08">30 分鐘晚餐：選菜 → 店內導覽 → 自助結帳</span></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1205" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
+ <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 4px;padding-top:6px">${grid}</div></div>
+ <div style="display:flex;justify-content:space-around;align-items:flex-end;background:#fff;border-top:1px solid #DDE4F0;padding:8px 4px 20px">${nav('首頁','<path d="M4 11l8-7 8 7v9H4z"/>',1)}${nav('家速配','<circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6M5 13h10l3 4"/>')}<span style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#C25700;font-weight:700;margin-top:-26px"><span style="width:58px;height:58px;border-radius:50%;background:#F27A12;display:flex;align-items:center;justify-content:center;border:4px solid #fff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/></svg></span>線上購物</span>${nav('購物車','<circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/><path d="M3 4h2l2 11h11l2-8H6"/>')}${nav('我的','<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/>')}</div></div>`;
+}
+function recipe(D){
+ const rows=D.items.map(it=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #EDF1F7"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700">${it.name}</span><span style="font-size:13px;color:#4F5B6E">${it.qty} · ${LOC[it.zone]} ${it.row} 排</span></span><span style="font-weight:700">$${it.price}</span></div>`).join('');
+ const t=sum(D);
+ return `<div style="display:flex;flex-direction:column;height:844px"><div style="display:flex;align-items:center;gap:8px;padding:20px 12px 8px">${back('home','返回','#fff')}<span style="font-size:15px;color:#4F5B6E">今晚吃什麼</span></div>
+ <div class="scroll" style="flex:1;overflow:auto;padding:8px 20px 16px;display:flex;flex-direction:column;gap:16px">
+ <div style="background:${D.tint};border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px"><span style="font-size:30px;font-weight:900">${D.name}</span><span style="display:flex;gap:8px;font-size:14px;font-weight:700"><span style="background:#fff;padding:4px 10px;border-radius:999px">${D.mins} 分鐘</span><span style="background:#fff;padding:4px 10px;border-radius:999px">2–3 人份</span></span></div>
+ <span style="font-size:17px;font-weight:700">食材清單（${D.items.length} 樣）</span><div style="background:#fff;border-radius:18px;padding:4px 16px">${rows}</div>
+ <span style="font-size:17px;font-weight:700">做法</span><div style="font-size:15px;line-height:1.7;color:#2B3547;white-space:pre-line;background:#fff;border-radius:18px;padding:14px 16px">${D.steps}</div></div>
+ <div style="background:#fff;border-top:1px solid #DDE4F0;padding:12px 20px 24px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#4F5B6E;text-align:center">合計約 $${t} · 可得 ${Math.floor(t/100)} 點</span>${big('add','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>一鍵加入購物清單')}</div></div>`;
+}
+function list(D){
+ const n=D.items.length, done=D.items.filter(i=>S.checked[i.id]).length, t=sum(D);
+ const rows=D.items.map(it=>{const on=!!S.checked[it.id];return `<div class="row" data-id="${it.id}" style="display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;background:${on?'#EEF3FB':'#fff'};border:1px solid #DDE4F0;border-radius:16px;touch-action:pan-y;user-select:none;transition:transform .15s">
+ <button data-act="map" data-id="${it.id}" style="flex:1;display:flex;gap:12px;align-items:center;text-align:left;background:none;border:0;padding:0;color:#172033;cursor:pointer;min-height:52px"><span style="width:46px;height:46px;flex:none;border-radius:12px;background:${TINT[it.zone]};display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:16px;line-height:1">${it.row}<span style="font-size:10px;font-weight:500;margin-top:3px">排</span></span><span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:700;text-decoration:${on?'line-through':'none'};opacity:${on?.55:1}">${it.name}</span><span style="font-size:13px;color:#4F5B6E">${it.qty}｜${LOC[it.zone]} ${it.row} 排</span></span></button>
+ <button data-act="toggle" data-id="${it.id}" aria-label="打勾" style="width:44px;height:44px;flex:none;border-radius:50%;border:2px solid ${on?'#1D5BBF':'#B8C2D3'};background:${on?'#1D5BBF':'#fff'};display:flex;align-items:center;justify-content:center;cursor:pointer">${CHK}</button></div>`}).join('');
+ const banner=S.arrived?'':`<div style="margin:14px 20px 0;background:#FFF4E8;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;color:#5E2E05">到店後會自動偵測位置，開始店內導覽。</span><button data-act="arrive" style="align-self:flex-start;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #A84B0C;background:#fff;color:#A84B0C;font-weight:700;cursor:pointer">（Demo）模擬抵達賣場</button></div>`;
+ const foot=done===n?`<div style="display:flex;gap:8px;align-items:center;background:#E6EEFB;border-radius:12px;padding:10px 12px;font-size:14px;color:#163F86"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>只有 ${n} 件，可用自助結帳區 S1，免排隊</div>${big('checkout','去結帳 · $'+t)}`:`<div style="height:58px;border-radius:16px;background:#E1E7F0;color:#4F5B6E;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">還差 ${n-done} 樣 · 全部打勾後可結帳</div>`;
+ return `<div style="display:flex;flex-direction:column;height:844px"><div style="padding:22px 20px 10px;display:flex;flex-direction:column;gap:10px;background:#fff;border-bottom:1px solid #DDE4F0"><div style="display:flex;align-items:center;justify-content:space-between">${back('home','返回首頁','#EEF1F6')}<span style="font-size:18px;font-weight:900">${D.name} · 購物清單</span><span style="width:44px"></span></div>
+ <div style="display:flex;justify-content:space-between;font-size:14px;color:#4F5B6E"><span>${S.arrived?'店內導覽中 · 已依動線排序':'尚未到店'}</span><span style="font-weight:700;color:#172033">已拿 ${done} / ${n}</span></div><div style="height:8px;background:#E1E7F0;border-radius:99px;overflow:hidden"><div style="height:8px;width:${Math.round(done/n*100)}%;background:#1D5BBF;border-radius:99px;transition:width .3s"></div></div></div>
+ ${banner}<div class="scroll" style="flex:1;overflow:auto;padding:14px 20px;display:flex;flex-direction:column;gap:10px">${rows}<span style="font-size:13px;color:#4F5B6E;text-align:center;padding-top:4px">點商品看位置 · 往右滑或按圓圈打勾</span></div>
+ <div style="background:#fff;border-top:1px solid #DDE4F0;padding:12px 20px 24px;display:flex;flex-direction:column;gap:8px">${foot}</div></div>`;
+}
+function map(D){
+ const m=D.items.find(i=>i.id===S.mapId)||D.items[0];
+ const zones=ZONES.map(z=>{const hit=z.id===m.zone;return `<div style="position:absolute;left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px;background:${hit?'#1D5BBF':(z.id==='S'?'#FFE6CF':'#EDF1F7')};color:${hit?'#fff':'#4F5B6E'};border-radius:10px;padding:8px;box-sizing:border-box;font-size:13px;font-weight:700;transition:background .3s">${z.label}</div>`}).join('');
+ return `<div style="display:flex;flex-direction:column;height:844px"><div style="display:flex;align-items:center;gap:8px;padding:20px 12px 8px">${back('list','回清單','#fff')}<span style="font-size:15px;color:#4F5B6E">購物清單</span></div>
+ <div style="padding:4px 20px 14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:26px;font-weight:900">${m.name}</span><span style="font-size:17px;font-weight:700;color:#1D5BBF">${LOC[m.zone]} ${m.row} 排</span><span style="font-size:14px;color:#4F5B6E">${m.qty} · $${m.price}</span></div>
+ <div style="margin:0 20px;background:#fff;border-radius:20px;padding:12px;border:1px solid #DDE4F0"><div style="position:relative;width:326px;height:340px">${zones}<div class="pulse" style="position:absolute;left:${m.dx}px;top:${m.dy}px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#E86E1E;border:3px solid #fff"></div><div style="position:absolute;left:64px;top:322px;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#172033;border:3px solid #fff"></div></div>
+ <div style="display:flex;gap:16px;font-size:13px;color:#4F5B6E;padding:8px 4px 0"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#172033"></span>你在這（入口）</span><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#E86E1E"></span>商品位置</span></div></div>
+ <div style="flex:1"></div><div style="background:#fff;border-top:1px solid #DDE4F0;padding:12px 20px 24px">${big('mapcheck','拿到了，打勾')}</div></div>`;
+}
+function doneScr(D){const t=sum(D);
+ return `<div style="display:flex;flex-direction:column;height:844px;padding:48px 24px 24px;box-sizing:border-box;gap:18px"><div style="width:72px;height:72px;border-radius:50%;background:#1D5BBF;display:flex;align-items:center;justify-content:center;align-self:center"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div>
+ <div style="text-align:center;display:flex;flex-direction:column;gap:6px"><span style="font-size:26px;font-weight:900">東西都拿齊了</span><span style="font-size:15px;color:#4F5B6E">請到「自助結帳區 S1」，掃這個條碼累積點數</span></div>
+ <div style="background:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center;border:1px solid #DDE4F0"><div class="barcode" style="width:260px;height:84px"></div><span style="font-size:14px;letter-spacing:3px;color:#2B3547">2 0 8 6 1 4 3 3 7 9 1</span></div>
+ <div style="background:#fff;border-radius:20px;padding:6px 18px;border:1px solid #DDE4F0"><div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EDF1F7"><span>${D.name} 食材</span><span style="font-weight:700">${D.items.length} 件</span></div><div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #EDF1F7"><span>合計</span><span style="font-weight:700">$${t}</span></div><div style="display:flex;justify-content:space-between;padding:12px 0"><span>本次點數</span><span style="font-weight:700;color:#A84B0C">+${Math.floor(t/100)} 點</span></div></div>
+ <div style="flex:1"></div>${big('reset','完成，回首頁')}</div>`;}
+function render(){
+ const D=DISHES[S.dish]; let h={op:opHome,home,recipe,list,map,done:doneScr}[S.screen](D);
+ if(S.popup) h+=`<div style="position:absolute;inset:0;background:rgba(10,20,14,.5);display:flex;align-items:flex-end"><div class="sheet" style="width:100%;background:#fff;border-radius:24px 24px 0 0;padding:24px 20px 28px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box"><div style="width:52px;height:52px;border-radius:16px;background:#E6EEFB;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1D5BBF" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><span style="font-size:22px;font-weight:900">已到達萬家福 斗六店</span><span style="font-size:15px;color:#4F5B6E;line-height:1.6">開始店內導覽？清單會依逛的順序排好，並標出每樣東西在哪一區、哪一排。</span>${big('start','開始')}<button data-act="later" style="height:48px;border:0;background:none;color:#4F5B6E;font-size:15px;cursor:pointer">稍後</button></div></div>`;
+ if(S.toast) h+=`<div style="position:absolute;left:20px;right:20px;top:120px;background:#172033;color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;text-align:center">${S.toast}</div>`;
+ root.innerHTML=h;
+}
+let swiped=false,sx=null,row=null;
+root.addEventListener('pointerdown',e=>{row=e.target.closest('.row');sx=row?e.clientX:null;});
+root.addEventListener('pointermove',e=>{if(row&&sx!=null){const dx=Math.max(0,Math.min(120,e.clientX-sx));row.style.transform=`translateX(${dx}px)`;}});
+root.addEventListener('pointerup',e=>{if(row&&sx!=null){const dx=e.clientX-sx;row.style.transform='';if(dx>50){swiped=true;S.checked[row.dataset.id]=true;setTimeout(()=>{swiped=false;},300);render();}}row=null;sx=null;});
+root.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act, D=DISHES[S.dish];
+ if(a==='dinner') set({screen:'home'});
+ else if(a==='op') set({screen:'op'});
+ else if(a==='dish') set({dish:+b.dataset.i,screen:'recipe',checked:{},arrived:false});
+ else if(a==='home') set({screen:'home'});
+ else if(a==='list') set({screen:'list'});
+ else if(a==='add'){set({screen:'list',toast:'已加入 '+D.items.length+' 樣到購物清單'});setTimeout(()=>set({toast:''}),1800);}
+ else if(a==='arrive') set({popup:true});
+ else if(a==='start') set({popup:false,arrived:true});
+ else if(a==='later') set({popup:false});
+ else if(a==='map'){if(swiped){swiped=false;return;}set({screen:'map',mapId:b.dataset.id});}
+ else if(a==='toggle'){S.checked[b.dataset.id]=!S.checked[b.dataset.id];render();}
+ else if(a==='mapcheck'){const m=S.mapId||D.items[0].id;S.checked[m]=true;set({screen:'list'});}
+ else if(a==='checkout') set({screen:'done'});
+ else if(a==='reset') set({screen:'op',checked:{},arrived:false});
+});
+render();
+})();
+
+
+(function(){const st=document.getElementById('stage');function fit(){const s=Math.min(1,(innerHeight-40)/868,(innerWidth-20)/414);st.style.transform='scale('+s+')';}addEventListener('resize',fit);fit();})();
+</script>
+</body>
+</html>
